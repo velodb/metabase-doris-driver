@@ -1,0 +1,54 @@
+info:
+  name: Metabase Doris Driver
+  version: "1.0.0"
+  description: Allows Metabase to connect to Apache Doris through the FE MySQL protocol.
+
+driver:
+  name: doris
+  display-name: Apache Doris
+  lazy-load: true
+  parent: sql-jdbc
+  connection-properties:
+    - group:
+        container-style: ["grid", "3fr 1fr"]
+        fields:
+          - host
+          - merge:
+              - port
+              - default: 9030
+    - name: catalog
+      display-name: Catalog
+      placeholder: internal
+      required: false
+      helper-text: Doris catalog name. Internal and validated external catalogs are supported.
+    - name: dbname
+      display-name: Database (optional)
+      required: false
+      helper-text: Specific database within the catalog. Leave empty to sync all visible databases in the catalog.
+    - user
+    - password
+    - group:
+        container-style: ["component", "backdrop"]
+        fields:
+          - ssl
+          - ssh-tunnel
+    - advanced-options-start
+    - name: include-schemas
+      display-name: Sync Schemas Include
+      required: false
+      helper-text: Optional comma-separated schema or database names to include during metadata sync.
+    - name: exclude-schemas
+      display-name: Sync Schemas Exclude
+      required: false
+      helper-text: Optional comma-separated schema or database names to exclude during metadata sync.
+    - merge:
+        - additional-options
+        - placeholder: "allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8"
+    - default-advanced-options
+  connection-properties-include-tunnel-config: true
+
+init:
+  - step: load-namespace
+    namespace: metabase.driver.doris
+  - step: register-jdbc-driver
+    class: org.mariadb.jdbc.Driver
