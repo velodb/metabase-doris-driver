@@ -17,12 +17,12 @@ specific language governing permissions and limitations
 under the License.
 -->
 
-# Metabase Doris Driver
+# Metabase Doris and VeloDB Driver
 
-[![CI](https://github.com/xylaaaaa/metabase-doris-driver/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/xylaaaaa/metabase-doris-driver/actions/workflows/ci.yml)
+[![CI](https://github.com/velodb/metabase-doris-driver/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/velodb/metabase-doris-driver/actions/workflows/ci.yml)
 
-A standalone, analytics-focused Metabase community driver for Apache Doris. It connects to a Doris FE through the MySQL
-protocol and models Doris metadata as `catalog -> database -> table`.
+A standalone, analytics-focused Metabase community driver for Apache Doris and VeloDB. It connects to a Doris FE
+through the MySQL protocol and models Doris metadata as `catalog -> database -> table`.
 
 Release target: **`v1.0.0`**
 
@@ -81,7 +81,7 @@ identify auto-increment or generated columns even though the driver preserves th
 ## Download And Install
 
 The GitHub release asset is created only after the `v1.0.0` tag is published. Once that release exists, download it
-from [GitHub Releases](https://github.com/xylaaaaa/metabase-doris-driver/releases/latest). The expected asset name is:
+from [GitHub Releases](https://github.com/velodb/metabase-doris-driver/releases/latest). The expected asset name is:
 
 ```text
 doris.metabase-driver-v1.0.0.jar
@@ -170,17 +170,13 @@ features the legacy driver also disabled, untested future Metabase versions, or 
 
 ```text
 .
-|-- .github/workflows/       # CI, release, and optional self-hosted integration
-|-- resources/               # Metabase plugin manifest and icon
+|-- .github/workflows/       # CI and release automation
+|-- resources/               # Metabase plugin manifest
 |-- scripts/                 # Unit and live validation helpers
 |-- src/metabase/driver/     # Driver implementation
 |-- test/metabase/driver/    # Compatibility and behavior tests
 |-- build.clj
 |-- deps.edn
 |-- README.md
-|-- TESTING.md
-`-- IMPLEMENTATION-RESULTS.md
+`-- TESTING.md
 ```
-
-Implementation evidence for this release target is recorded in
-[IMPLEMENTATION-RESULTS.md](IMPLEMENTATION-RESULTS.md).

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 METABASE_URL="${METABASE_URL:-http://127.0.0.1:3001}"
-USERNAME="${METABASE_USERNAME:-codex.local@example.com}"
-PASSWORD="${METABASE_PASSWORD:-MetabaseTest123}"
+USERNAME="${METABASE_USERNAME:-}"
+PASSWORD="${METABASE_PASSWORD:-}"
 DORIS_HOST="${DORIS_HOST:-127.0.0.1}"
 DORIS_PORT="${DORIS_PORT:-9030}"
 DORIS_CATALOG="${DORIS_CATALOG:-internal}"
@@ -15,6 +15,13 @@ TARGET_TABLE_NAME="${TARGET_TABLE_NAME:-metabase_v1_orders}"
 GROUP_FIELD_NAME="${GROUP_FIELD_NAME:-category}"
 METRIC_FIELD_NAME="${METRIC_FIELD_NAME:-amount}"
 TIME_FIELD_NAME="${TIME_FIELD_NAME:-event_time}"
+
+for required in METABASE_USERNAME METABASE_PASSWORD; do
+  if [[ -z "${!required:-}" ]]; then
+    echo "Missing required environment variable: $required" >&2
+    exit 1
+  fi
+done
 
 curl_no_proxy() {
   env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY curl -sS "$@"
