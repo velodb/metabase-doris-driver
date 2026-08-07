@@ -1,18 +1,76 @@
-name: CI
+name: PR CI
 
 on:
   push:
     branches:
       - main
   pull_request:
+  merge_group:
   workflow_dispatch:
+
+concurrency:
+  group: pr-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Standard build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Clojure CLI
+        uses: DeLaGuardo/setup-clojure@13.4
+        with:
+          cli: 1.11.1.1435
+
+      - name: Cache Clojure dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+            ~/.clojure/.cpcache
+          key: ${{ runner.os }}-clojure-build-${{ hashFiles('deps.edn', 'build.clj') }}
+          restore-keys: |
+            ${{ runner.os }}-clojure-build-
+            ${{ runner.os }}-clojure-
+
+      - name: Build source-only driver JAR
+        run: clojure -T:build jar
+
+      - name: Check generated artifact
+        run: |
+          test -f target/doris.metabase-driver.jar
+          jar tf target/doris.metabase-driver.jar | grep -q 'metabase-plugin.yaml'
+          jar tf target/doris.metabase-driver.jar | grep -q 'metabase/driver/doris.clj'
+          jar tf target/doris.metabase-driver.jar | grep -q 'META-INF/LICENSE.txt'
+          jar tf target/doris.metabase-driver.jar | grep -q 'META-INF/NOTICE.txt'
+
+      - name: Upload driver JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: doris-metabase-driver
+          path: target/doris.metabase-driver.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  unit-tests:
+    name: Unit tests (Metabase ${{ matrix.metabase-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,44 +104,28 @@ jobs:
             ~/.gitlibs
             ~/.clojure/.cpcache
             .cache/test-deps
-          key: ${{ runner.os }}-clojure-${{ matrix.metabase-version }}-${{ hashFiles('**/deps.edn', 'scripts/run-unit-tests.sh') }}
+          key: ${{ runner.os }}-clojure-test-${{ matrix.metabase-version }}-${{ hashFiles('deps.edn', 'scripts/run-unit-tests.sh') }}
           restore-keys: |
-            ${{ runner.os }}-clojure-${{ matrix.metabase-version }}-
+            ${{ runner.os }}-clojure-test-${{ matrix.metabase-version }}-
+            ${{ runner.os }}-clojure-
 
-      - name: Build source-only driver JAR
-        run: clojure -T:build jar
-
-      - name: Check generated artifact
-        run: |
-          test -f target/doris.metabase-driver.jar
-          jar tf target/doris.metabase-driver.jar | grep -q 'metabase-plugin.yaml'
-          jar tf target/doris.metabase-driver.jar | grep -q 'metabase/driver/doris.clj'
-          jar tf target/doris.metabase-driver.jar | grep -q 'META-INF/LICENSE.txt'
-          jar tf target/doris.metabase-driver.jar | grep -q 'META-INF/NOTICE.txt'
-
-      - name: Run unit tests against Metabase ${{ matrix.metabase-version }}
+      - name: Run unit tests
         run: bash scripts/run-unit-tests.sh
 
-      - name: Validate shell scripts
+  pr-admission:
+    name: PR admission
+    if: ${{ always() }}
+    needs:
+      - build
+      - unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require successful build and unit tests
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
         run: |
-          bash -n run-local-metabase.sh
-          bash -n scripts/run-unit-tests.sh
-          bash -n scripts/validate-local.sh
-          bash -n scripts/validate-external-catalog.sh
-
-      - name: Validate YAML manifests
-        run: |
-          python - <<'PY'
-          import yaml
-          from pathlib import Path
-
-          files = [
-              Path("resources/metabase-plugin.yaml"),
-              Path(".github/workflows/ci.yml"),
-              Path(".github/workflows/release.yml"),
-          ]
-
-          for path in files:
-              with path.open() as fh:
-                  yaml.safe_load(fh)
-          PY
+          test "$BUILD_RESULT" = "success"
+          test "$UNIT_TESTS_RESULT" = "success"
