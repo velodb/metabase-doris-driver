@@ -58,8 +58,14 @@ The suite covers:
   split-part, timezone conversion, and window offsets;
 - native values, parameters, Doris error humanization, and unsupported capability boundaries.
 
-CI runs the same matrix in `.github/workflows/ci.yml`, builds the JAR, checks its contents, validates shell syntax, and
-parses the YAML manifests.
+## Pull Request Admission
+
+`.github/workflows/ci.yml` runs one standard source-only JAR build and the full Metabase version matrix for every pull
+request. The build artifact is retained for seven days. The final `PR admission` job succeeds only when the build and
+all unit-test jobs succeed, providing one stable status check for branch protection.
+
+After the workflow exists on the default branch, configure the `main` branch ruleset to require `PR admission` before
+merging. The workflow also supports GitHub merge queues through the `merge_group` event.
 
 ## Live Integration
 
