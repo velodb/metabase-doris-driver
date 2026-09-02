@@ -275,29 +275,36 @@
 
 (deftest date-truncation-test
   (testing "truncates to minute"
-    (is (= [:date_trunc "minute" :field]
+    (is (= [:date_trunc :field "minute"]
            (sql.qp/date :doris :minute :field))))
   (testing "truncates to hour"
-    (is (= [:date_trunc "hour" :field]
+    (is (= [:date_trunc :field "hour"]
            (sql.qp/date :doris :hour :field))))
   (testing "truncates to day"
-    (is (= [:date_trunc "day" :field]
+    (is (= [:date_trunc :field "day"]
            (sql.qp/date :doris :day :field))))
   (testing "truncates to month"
-    (is (= [:date_trunc "month" :field]
+    (is (= [:date_trunc :field "month"]
            (sql.qp/date :doris :month :field))))
   (testing "truncates to quarter"
-    (is (= [:date_trunc "quarter" :field]
+    (is (= [:date_trunc :field "quarter"]
            (sql.qp/date :doris :quarter :field))))
   (testing "truncates to year"
-    (is (= [:date_trunc "year" :field]
+    (is (= [:date_trunc :field "year"]
            (sql.qp/date :doris :year :field)))))
+
+(deftest date-truncation-sql-test
+  (testing "puts the datetime expression before the time unit"
+    (is (= ["SELECT DATE_TRUNC(`work_date`, ?)" "month"]
+           (sql.qp/format-honeysql
+            :doris
+            {:select [(sql.qp/date :doris :month :work_date)]})))))
 
 (deftest week-truncation-test
   (testing "truncates week based on start-of-week setting"
     (binding [driver.common/*start-of-week* :tuesday]
       (is (= [:date_add
-              [:date_trunc "day" :field]
+              [:date_trunc :field "day"]
               [:interval
                [:- 1
                 (sql.qp/adjust-day-of-week :doris
