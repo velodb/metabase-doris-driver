@@ -298,7 +298,7 @@
     (is (= ["SELECT DATE_TRUNC(`work_date`, ?)" "month"]
            (sql.qp/format-honeysql
             :doris
-            {:select [(sql.qp/date :doris :month :work_date)]})))))
+            {:select [[(sql.qp/date :doris :month :work_date)]]})))))
 
 (deftest week-truncation-test
   (testing "truncates week based on start-of-week setting"
