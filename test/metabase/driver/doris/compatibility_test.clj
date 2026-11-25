@@ -43,7 +43,10 @@
    :inner-join                             true})
 
 (deftest official-driver-capability-parity-test
-  (doseq [[feature expected] official-driver-capabilities]
+  (doseq [[feature expected] official-driver-capabilities
+          ;; Metabase 0.63 removed the :describe-fks feature keyword.
+          :when (or (not= feature :describe-fks)
+                    (contains? driver/features :describe-fks))]
     (is (= expected (driver/database-supports? :doris feature nil))
         (str "Unexpected Doris support for " feature))))
 
