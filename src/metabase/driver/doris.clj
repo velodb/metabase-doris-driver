@@ -67,7 +67,7 @@
                               :native-parameter-card-reference  false
                               :native-temporal-units            false
                               :parameters/table-reference       false
-                              :nested-queries                   false
+                              :nested-queries                   true
                               :persist-models                   false
                               :table-privileges                 false
                               :metadata/key-constraints         false

@@ -78,7 +78,8 @@
     (is (true? (driver/database-supports? :doris :now nil)))
     (is (true? (driver/database-supports? :doris :datetime-diff nil)))
     (is (true? (driver/database-supports? :doris :schemas nil)))
-    (is (true? (driver/database-supports? :doris :connection/multiple-databases nil))))
+    (is (true? (driver/database-supports? :doris :connection/multiple-databases nil)))
+    (is (true? (driver/database-supports? :doris :nested-queries nil))))
 
   (testing "unsupported capabilities are disabled"
     (is (true? (driver/database-supports? :doris :native-parameters nil)))
