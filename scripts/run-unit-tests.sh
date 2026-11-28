@@ -18,6 +18,9 @@ case "$METABASE_VERSION" in
   0.60.2.2)
     METABASE_SHA256="f2e7e27a81c2168ce4c87801c420a4b7fa4bfcfb89fdbc4944a9db82bbe45f70"
     ;;
+  0.63.18.5)
+    METABASE_SHA256="df5d2f735effbd6f55bef90e25df7f64c0dfe37f1eaddb733fd61a486a770132"
+    ;;
   *)
     echo "Unsupported Metabase test version: $METABASE_VERSION" >&2
     exit 1
