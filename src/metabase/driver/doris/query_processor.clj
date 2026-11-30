@@ -440,12 +440,12 @@
       (some-> expr h2x/effective-type (#(isa? % :type/DateTimeWithTZ)))))
 
 (defmethod sql.qp/date [:doris :default] [_ _ expr] expr)
-(defmethod sql.qp/date [:doris :minute]  [_ _ expr] [:date_trunc "minute" expr])
-(defmethod sql.qp/date [:doris :hour]    [_ _ expr] [:date_trunc "hour" expr])
-(defmethod sql.qp/date [:doris :day]     [_ _ expr] [:date_trunc "day" expr])
-(defmethod sql.qp/date [:doris :month]   [_ _ expr] [:date_trunc "month" expr])
-(defmethod sql.qp/date [:doris :quarter] [_ _ expr] [:date_trunc "quarter" expr])
-(defmethod sql.qp/date [:doris :year]    [_ _ expr] [:date_trunc "year" expr])
+(defmethod sql.qp/date [:doris :minute]  [_ _ expr] [:date_trunc expr "minute"])
+(defmethod sql.qp/date [:doris :hour]    [_ _ expr] [:date_trunc expr "hour"])
+(defmethod sql.qp/date [:doris :day]     [_ _ expr] [:date_trunc expr "day"])
+(defmethod sql.qp/date [:doris :month]   [_ _ expr] [:date_trunc expr "month"])
+(defmethod sql.qp/date [:doris :quarter] [_ _ expr] [:date_trunc expr "quarter"])
+(defmethod sql.qp/date [:doris :year]    [_ _ expr] [:date_trunc expr "year"])
 
 (defmethod sql.qp/date [:doris :minute-of-hour]  [_ _ expr] [:minute expr])
 (defmethod sql.qp/date [:doris :hour-of-day]     [_ _ expr] [:hour expr])
